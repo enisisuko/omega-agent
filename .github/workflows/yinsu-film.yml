@@ -10,7 +10,11 @@ permissions:
   contents: read
   actions: read
 jobs:
-  film:
+  renderparts:
+    strategy:
+      fail-fast: false
+      matrix:
+        starts: ['0 30 60 90', '120 150 180', '210 240 270 300', '330 360 390']
     runs-on: ubuntu-24.04
     timeout-minutes: 145
     steps:
@@ -36,33 +40,71 @@ jobs:
           github-token: ${{ github.token }}
           run-id: 50563084066
           path: yinsu-film/
+      - name: Render 30 second reels at 24 fps
+        working-directory: yinsu-film
+        env:
+          STARTS: ${{ matrix.starts }}
+        run: |
+          npm install --prefix . --no-save --ignore-scripts @napi-rs/canvas@0.1.80
+          for a in $STARTS; do node timeline.mjs strip "$a" "$((a+30))"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yinsu-takes-${{ strategy.job-index }}
+          path: yinsu-film/segment*.mp4
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 4
+  film:
+    needs: renderparts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 145
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the rendering environment
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+          node --version
+          ffmpeg -version | head -n 1
+          fc-match "Noto Sans CJK SC"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: yinsu-takes-*
+          merge-multiple: true
+          path: yinsu-film
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry
+          github-token: ${{ github.token }}
+          run-id: 50563084066
+          path: yinsu-film/
       - uses: actions/cache/restore@v4
         with:
           path: yinsu-film/mix
           key: yinsu-commissioned-score-50562903869
           fail-on-cache-miss: true
-      - name: Install canvas and check sources
+      - name: Check all 14 segments
         working-directory: yinsu-film
         run: |
-          npm install --prefix . --no-save --ignore-scripts @napi-rs/canvas@0.1.80
+          test "$(ls -1 segment*.mp4 | wc -l)" = "14"
           test -s mix/score.flac
-          test -s capture/0287.jpg
-          test -s metal/3-0287.jpg
-          node --check timeline.mjs
+          node --check render.mjs
           node --check fx.mjs
-      - name: Inspect the assembly
-        working-directory: yinsu-film
-        run: node timeline.mjs review
       - name: Render and check the film
         if: hashFiles('yinsu-film/render.mjs') != ''
         working-directory: yinsu-film
         run: |
           node render.mjs
-          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames -of json output/Yinsu.mp4
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,start_time,duration,width,height,nb_frames -of json output/Yinsu.mp4
           mkdir -p output/source/{yinsu-film,screenshots}
           cp ../screenshots/omega-{agent-running,rerun-modal}.png output/source/screenshots/
-          cp timeline.mjs gate.mjs room.mjs fx.mjs render.mjs steel.cpp PartStudio.html capture.cjs cell.png plate.png people.png experiments.py rebuild.sh cues.json trace.json NOTES.md output/source/yinsu-film/
+          cp StudioPuzzle.html room-check.cjs timeline.mjs gate.mjs room.mjs fx.mjs render.mjs steel.cpp PartStudio.html capture.cjs cell.png plate.png people.png experiments.py rebuild.sh cues.json trace.json NOTES.md output/source/yinsu-film/
           cd output
+          ls -hl
+          test -s centers.csv
+          test -s flange.dxf
           sha256sum Yinsu.mp4 > checksum.txt
           ffmpeg -v error -i Yinsu.mp4 -filter:v 'fps=1/10,scale=384:216,tile=3x3' -q:v 4 -fps_mode vfr contact%02d.jpg
           for p in contact*.jpg; do echo "MASTER=$(base64 -w0 "$p")"; done

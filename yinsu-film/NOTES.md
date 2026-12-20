@@ -21,7 +21,8 @@
 2. [小素 1B](https://github.com/enisisuko/xiaosu-1b/releases/tag/v1.0.0) 基于 [OpenBMB MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B) 微调。使用人格版权重加载到 CPU，贪心生成，未挂载题库适配器。片中两句输出直接来自[本次运行](https://github.com/enisisuko/omega-agent/actions/runs/50562353753)，不作为通用能力评测。
 3. [onewordgame](https://github.com/enisisuko/onewordgame) 在五个模拟用例上运行了项目内置测试。工作室画面按检查书桌、画作、抽屉、终端和出口的顺序另行制作，618 是演示用谜底。未调用高斯生成接口。
 4. 打开 PartStudio.html 可离线操作本片新做的设计台。输入的单位为毫米。外径 120、内径 50、厚 14、孔径 8、分度圆 90、孔数 8。把分度圆改为 116 可触发越界提示。恢复 90 后可以导出 DXF 和 CSV。开箱附带的 flange.dxf 及 centers.csv 由[浏览器实录](https://github.com/enisisuko/omega-agent/actions/runs/50563084066)生成。几何检查不包含材料、强度、工艺、装配可靠性及设备安全验证，勿直接用于加工。
-5. 音乐为本片通过 Suno 创作的两段纯器乐，交叠 4.24 秒并加入程序合成的机械音效。[第一段](https://suno.com/song/2c1a7066-b2b2-4169-8dc6-00a9fdc4ca9e) · [第二段](https://suno.com/song/027823c7-420f-4cb1-a17a-24546fa3dd59)
+5. StudioPuzzle.html 是本片配套的离线密室。点击书桌、画框和抽屉寻找数字，再用门边的终端输入密码。桌面和窄屏布局均经过了收集、输入、开门与重玩测试。
+6. 音乐为本片通过 Suno 创作的两段纯器乐，交叠 4.24 秒并加入程序合成的机械音效。[第一段](https://suno.com/song/2c1a7066-b2b2-4169-8dc6-00a9fdc4ca9e) · [第二段](https://suno.com/song/027823c7-420f-4cb1-a17a-24546fa3dd59)
 
 ## 重建
 
