@@ -1,0 +1,53 @@
+name: Yinsu mobile screening copy
+on:
+  push:
+    branches: [film/yinsu-20261220]
+    paths: ['.github/workflows/yinsu-screen.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Install video tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: Yinsu-film
+          github-token: ${{ github.token }}
+          run-id: 50565307615
+          path: master
+      - name: Check the original file and every video timestamp
+        working-directory: master
+        run: |
+          sha256sum -c checksum.txt
+          cat checksum.txt
+          ffprobe -v error -select_streams v:0 -show_entries packet=pts_time -of json Yinsu.mp4 > packets.json
+          python3 - <<'PY'
+          import json
+          pts = sorted(float(p['pts_time']) for p in json.load(open('packets.json'))['packets'])
+          print('Frames',len(pts),'start/end',pts[0],pts[-1])
+          assert len(pts)==10080 and all(abs(t-i/24)<1e-5 for i,t in enumerate(pts))
+          PY
+          ffmpeg -hide_banner -nostats -i Yinsu.mp4 -vn -af ebur128=peak=true:framelog=verbose -f null -
+      - name: Prepare a small 720p file
+        run: |
+          ffmpeg -nostdin -v error -xerror -i master/Yinsu.mp4 -map 0:v -map 0:a -vf 'scale=-2:720:flags=lanczos' -c:v libx264 -crf 23 -preset fast -maxrate 1800k -bufsize 3600k -colorspace bt709 -color_primaries bt709 -color_trc bt709 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart Yinsu-720p.mp4
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,start_time,duration,width,height,nb_frames -of json Yinsu-720p.mp4 | tee mobile.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('mobile.json'))
+          v,a=d['streams']
+          assert v['width']==1280 and v['height']==720 and int(v['nb_frames'])==10080
+          assert all(abs(float(s['duration'])-420)<0.025 for s in [v,a,d['format']])
+          PY
+          ffmpeg -nostdin -v error -xerror -i Yinsu-720p.mp4 -f null -
+      - uses: actions/upload-artifact@v7
+        with:
+          path: Yinsu-720p.mp4
+          archive: false
+          retention-days: 90
