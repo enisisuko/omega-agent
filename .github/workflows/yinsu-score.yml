@@ -1,0 +1,40 @@
+name: Yinsu score
+on:
+  push:
+    branches: [film/yinsu-20261220]
+    paths: ['.github/workflows/yinsu-score.yml','yinsu-film/receive.py']
+permissions:
+  contents: read
+jobs:
+  music:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    defaults:
+      run:
+        working-directory: yinsu-film
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: channel
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg python3-nacl
+          /usr/bin/python3 receive.py open
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inbox-${{ steps.channel.outputs.pub }}
+          path: yinsu-film/channel.txt
+          retention-days: 1
+      - name: Mix the two commissioned cues
+        run: |
+          /usr/bin/python3 receive.py read
+          python3 score.py
+          mkdir -p mix
+          ffmpeg -v error -i score0.mp3 -i score1.mp3 -filter_complex "[0:a]aresample=48000,apad,atrim=0:214.96,asetpts=PTS-STARTPTS[a];[1:a]aresample=48000,apad,atrim=0:209.28,asetpts=PTS-STARTPTS[b];[a][b]acrossfade=d=4.24:c1=qsin:c2=qsin,afade=t=out:st=416:d=4,alimiter=limit=0.94:level=false:latency=1" -ar 48000 -ac 2 -c:a flac mix/score.flac
+          ffprobe -loglevel error -show_entries stream=duration mix/score.flac
+          ffmpeg -hide_banner -i mix/score.flac -af volumedetect -f null -
+      - uses: actions/cache/save@v4
+        with:
+          path: yinsu-film/mix
+          key: yinsu-commissioned-score-${{ github.run_id }}
