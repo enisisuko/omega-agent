@@ -1,0 +1,31 @@
+name: Yinsu product tests
+on:
+  push:
+    branches: [film/yinsu-20261220]
+    paths: ['.github/workflows/yinsu-check.yml','yinsu-film/experiments.py','yinsu-film/score.py']
+permissions:
+  contents: read
+jobs:
+  demos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: yinsu-film
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test audio durations
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python3 score.py
+      - name: Evaluate scene bindings and persona on CPU
+        run: |
+          python3 -m venv ../testenv
+          source ../testenv/bin/activate
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+          pip install -q transformers==5.6.2 sentencepiece
+          python -u experiments.py
