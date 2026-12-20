@@ -1,0 +1,34 @@
+name: Yinsu prototype capture
+on:
+  push:
+    branches: [film/yinsu-20261220]
+    paths: ['.github/workflows/yinsu-capture.yml','yinsu-film/capture.cjs','yinsu-film/PartStudio.html']
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: yinsu-film
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise both downloads in the browser
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+          npm install --prefix . --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node capture.cjs
+          ffmpeg -v error -f image2 -framerate 12 -i capture/%04d.jpg -vf "select='eq(n,4)+eq(n,75)+eq(n,126)+eq(n,263)',scale=592:334,tile=2x2" -frames:v 1 -q:v 5 -y demo.jpg
+          echo "STILLS=$(base64 -w0 demo.jpg)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry
+          path: |
+            yinsu-film/capture
+            yinsu-film/output
+          retention-days: 14
