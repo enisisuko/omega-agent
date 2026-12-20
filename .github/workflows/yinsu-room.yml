@@ -1,0 +1,29 @@
+name: Yinsu companion
+on:
+  push:
+    branches: [film/yinsu-20261220]
+    paths: ['.github/workflows/yinsu-room.yml','yinsu-film/StudioPuzzle.html','yinsu-film/room-check.cjs']
+permissions:
+  contents: read
+jobs:
+  explore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - working-directory: yinsu-film
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          npm install --prefix . --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node room-check.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yinsu-Demos
+          path: |
+            yinsu-film/PartStudio.html
+            yinsu-film/StudioPuzzle.html
+          retention-days: 90
