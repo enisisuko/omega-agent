@@ -1,0 +1,140 @@
+{
+  "states": [
+    "COMPLETED",
+    "COMPLETED"
+  ],
+  "fork": [
+    [
+      "读入尺寸",
+      true
+    ],
+    [
+      "校验边距",
+      true
+    ],
+    [
+      "均布孔位",
+      false
+    ],
+    [
+      "导出坐标",
+      false
+    ]
+  ],
+  "listed": [
+    [
+      "读入尺寸",
+      {
+        "D": 120,
+        "dd": 50,
+        "pcd": 90,
+        "d": 8
+      }
+    ],
+    [
+      "校验边距",
+      {
+        "inner": 16,
+        "outer": 11
+      }
+    ],
+    [
+      "均布孔位",
+      [
+        [
+          45,
+          0
+        ],
+        [
+          22.5,
+          38.971
+        ],
+        [
+          -22.5,
+          38.971
+        ],
+        [
+          -45,
+          0
+        ],
+        [
+          -22.5,
+          -38.971
+        ],
+        [
+          22.5,
+          -38.971
+        ]
+      ]
+    ],
+    [
+      "导出坐标",
+      {
+        "N": 6,
+        "CSV": "45,0\n22.5,38.971\n-22.5,38.971\n-45,0\n-22.5,-38.971\n22.5,-38.971"
+      }
+    ],
+    [
+      "均布孔位",
+      [
+        [
+          45,
+          0
+        ],
+        [
+          31.82,
+          31.82
+        ],
+        [
+          0,
+          45
+        ],
+        [
+          -31.82,
+          31.82
+        ],
+        [
+          -45,
+          0
+        ],
+        [
+          -31.82,
+          -31.82
+        ],
+        [
+          0,
+          -45
+        ],
+        [
+          31.82,
+          -31.82
+        ]
+      ]
+    ],
+    [
+      "导出坐标",
+      {
+        "N": 8,
+        "CSV": "45,0\n31.82,31.82\n0,45\n-31.82,31.82\n-45,0\n-31.82,-31.82\n0,-45\n31.82,-31.82"
+      }
+    ]
+  ],
+  "events": [
+    "event:run_started",
+    "event:step_started",
+    "event:step_completed",
+    "event:step_started",
+    "event:step_completed",
+    "event:step_started",
+    "event:step_completed",
+    "event:step_started",
+    "event:step_completed",
+    "event:run_completed",
+    "event:run_forked",
+    "event:step_started",
+    "event:step_completed",
+    "event:step_started",
+    "event:step_completed",
+    "event:run_completed"
+  ]
+}

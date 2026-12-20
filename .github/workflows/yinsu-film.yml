@@ -8,6 +8,7 @@ on:
       - yinsu-film/cut.txt
 permissions:
   contents: read
+  actions: read
 jobs:
   film:
     runs-on: ubuntu-24.04
@@ -23,11 +24,39 @@ jobs:
           node --version
           ffmpeg -version | head -n 1
           fc-match "Noto Sans CJK SC"
+      - uses: actions/download-artifact@v4
+        with:
+          name: metal
+          github-token: ${{ github.token }}
+          run-id: 50562871686
+          path: yinsu-film/metal
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry
+          github-token: ${{ github.token }}
+          run-id: 50563084066
+          path: yinsu-film/
+      - uses: actions/cache/restore@v4
+        with:
+          path: yinsu-film/mix
+          key: yinsu-commissioned-score-50562903869
+          fail-on-cache-miss: true
+      - name: Install canvas and check sources
+        working-directory: yinsu-film
+        run: |
+          npm install --prefix . --no-save --ignore-scripts @napi-rs/canvas@0.1.80
+          test -s mix/score.flac
+          test -s capture/0287.jpg
+          test -s metal/3-0287.jpg
+          node --check timeline.mjs
+          node --check fx.mjs
+      - name: Inspect the assembly
+        working-directory: yinsu-film
+        run: node timeline.mjs review
       - name: Render and check the film
         if: hashFiles('yinsu-film/render.mjs') != ''
         working-directory: yinsu-film
         run: |
-          npm install --prefix . --no-save --ignore-scripts @napi-rs/canvas@0.1.80
           node render.mjs
           ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames -of json output/Yinsu.mp4
           ffmpeg -v error -i output/Yinsu.mp4 -f null -
