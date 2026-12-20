@@ -59,7 +59,15 @@ jobs:
         run: |
           node render.mjs
           ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames -of json output/Yinsu.mp4
-          ffmpeg -v error -i output/Yinsu.mp4 -f null -
+          mkdir -p output/source/{yinsu-film,screenshots}
+          cp ../screenshots/omega-{agent-running,rerun-modal}.png output/source/screenshots/
+          cp timeline.mjs gate.mjs room.mjs fx.mjs render.mjs steel.cpp PartStudio.html capture.cjs cell.png plate.png people.png experiments.py rebuild.sh cues.json trace.json NOTES.md output/source/yinsu-film/
+          cd output
+          sha256sum Yinsu.mp4 > checksum.txt
+          ffmpeg -v error -i Yinsu.mp4 -filter:v 'fps=1/10,scale=384:216,tile=3x3' -q:v 4 -fps_mode vfr contact%02d.jpg
+          for p in contact*.jpg; do echo "MASTER=$(base64 -w0 "$p")"; done
+          mkdir -p ../master
+          cp Yinsu.mp4 ../master/
       - name: Save the film
         if: hashFiles('yinsu-film/output/Yinsu.mp4') != ''
         uses: actions/upload-artifact@v4
@@ -68,4 +76,10 @@ jobs:
           path: yinsu-film/output/
           if-no-files-found: error
           compression-level: 0
-          retention-days: 30
+          retention-days: 90
+      - name: Offer a direct MP4 download
+        uses: actions/upload-artifact@v7
+        with:
+          path: yinsu-film/master/Yinsu.mp4
+          archive: false
+          retention-days: 90

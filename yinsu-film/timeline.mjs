@@ -27,7 +27,7 @@ function mark(x,y,r,u=1,inverse=false){
 }
 function cross(x,y,col,r=11){line(x-r,y,x+r,y,col,1.5);line(x,y-r,x,y+r,col,1.5)}
 function introText(str,x,y,h,u,col=L,align='left',weight=800,font=WN){
- let t=out(u); mask(0,y-h*.68,W,h*1.44,()=>txt(str,x,y+1.27*h*(1-t),h,col,align,weight,font))
+ let t=out(u); mask(-W,y-h*.68,W*3,h*1.44,()=>txt(str,x,y+1.27*h*(1-t),h,col,align,weight,font))
 }
 function shade(a=1){withA(a,()=>f(0,0,W,H,ramp(0,0,0,H,['#040608a9','#06080b18','#04050600','#0405060b','#05070aa0'])))}
 function dust(t,k=1,tint='#ffe5bd'){
@@ -159,14 +159,14 @@ function table(t,u,check){
 }
 function board(t,u,i){
  f(0,0,W,H,'#07090c');glow(1230,420,1100,'#242e3e',.85);let p=imgs[i]
- let sc=i?1.23+.26*u:1.73+.17*u
+ let sc=i?1.23+.26*u:1.59+.19*u
  let x=960-p.width*sc*.5,y=550-p.height*.5*sc
  let title=i?'在这里，换一个要求。':'每一步，都看得见。'
  if(i===1){sc=1.72+1.48*s(.35,.9,u);x=960-p.width*sc*.5;y=536-p.height*.5*sc-30}
  c.save();c.translate(0,47*(1-out(t))) 
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
  c.drawImage(p,x,y,p.width*sc,p.height*sc);c.restore()
- if(i===0){introText(title,108,147,52,t/.65);beam(W*(u*1.3-.15),550,45,720,'#465865')}
+ if(i===0){introText(title,108,155,46,t/.65);withA(s(.44,.6,u),()=>{let x1=x+31*sc,y1=y+295*sc;f(x1,y1,4,53*sc,C);line(x1,y1+53*sc,x1+820*sc*s(.47,.82,u),y1+53*sc,C,2)})}
  if(i===1&&u<.53)withA(1-s(.32,.5,u),()=>introText(title,118,177,52,t/.64))
 }
 function wire(t,u){
@@ -181,15 +181,15 @@ function wire(t,u){
 }
 function testScenes(t,u){
  f(0,0,W,H,'#0c0f13')
- let rows=[['厨房','收集食材','COLLECT'],['工厂','打开出口','ESCAPE'],['海边','限时钓鱼','FISH'],['房间','寻找线索','SOLVE'],['道路','抵达终点','RACE']]
- let k=min(4,floor(t/2.25));let j=t/2.25%1
- glow(476,458,730,'#452616',.87);txt('模拟场景',115,218,47,L,'left',700);txt('0'+min(5,floor((t+.3)/2.25))+' / 05',104,460,166,L,'left',700,EN)
+ let rows=[['厨房','收集食材','COLLECT'],['工厂','打开出口','ESCAPE'],['海边','钓鱼比赛','FISH'],['房间','寻找线索','SOLVE'],['道路','抵达终点','RACE']]
+ let k=min(4,floor(t/2.25));let j=t>11.25?1:t/2.25%1
+ glow(476,458,730,'#452616',.87);txt('模拟场景',115,218,47,L,'left',700);txt('0'+min(5,floor((t+.25)/2.25))+' / 05',104,460,166,L,'left',700,EN)
  txt('通过项目内置检查',117,636,39,L,'left',500)
  ticker(120,770,535,u,'#b8ab9d')
  for(let i=0;i<5;i++){
    let y=239+131*i,r=i===k,ok=t>(i+1)*2.25-.25
    line(870,y-63,1805,y-63,'#545252',1)
-   if(r)f(868,y-57,940*out(j*2),114,'#fa5426')
+   if(r)f(868,y-57,940,114,'#fa5426')
    txt(rows[i][0],911,y,38,r?D:L,'left',700);txt(rows[i][1],1095,y,34,r?D:L)
    txt(ok?'通过':rows[i][2],1751,y,ok?29:26,r?D:G,'right',500,ok?WN:MN)
  }
@@ -322,7 +322,7 @@ function render(t,e,extra){
   txt('小素 1B   /   另一道题',122,242,32,Y)
   types(119,390,'用一句短诗，写一扇还没打开的门。',d-.4,56,L,.083)
   withA(s(3.36,4,d),()=>types(118,641,'门没开，钥匙在。它在。',d-3.45,81,L,.17))
-  tip='CPU 实测   /   节选原句';break}
+  tip='CPU 实测   /   模型原文';break}
  case 'dollhouse':still(9,u,t,.08);break
  case 'rules':whiteTitle(d,u,'一张图','一条游戏规则','enisisuko / onewordgame');light=true;tip='公开原型';break
  case 'play':room(c,d);tip='按测试路径制作的场景动画';break
@@ -330,7 +330,7 @@ function render(t,e,extra){
  case 'check':still(2,u,t,.07);filmText('放得下吗？',d,u);tip='概念画面';break
  case 'proto':whiteTitle(d,u,'孔位设计台','把尺寸画出来','01    /    DXF    +    CSV');light=true;tip='本片制作的交互原型';break
  case 'live':{
-   f(0,0,W,H,'#f9f9f4');c.drawImage(extra,0,0,W,H);light=true
+   f(0,0,W,H,'#f9f9f4');{let focus=s(7.9,9.8,d)*(1-s(14.6,16.2,d)),z=1+.19*focus;c.drawImage(extra,-331*(z-1),-654*(z-1),W*z,H*z)}light=true
    f(1506,19,311,51,'#17191b');txt('原型实录   /   浏览器',1662,43,24,L,'center',500)
    break}
  case 'verified':table(d,u,true);light=true;tip='导出文件回读   /   毫米';break
@@ -365,7 +365,7 @@ function render(t,e,extra){
  case 'walk':still(10,u,t,.015);withA(1-s(0,1.26,d),()=>f(0,0,W,H,'#fffbf1'));break
  case 'end':{
    gate(c,u,3);f(0,0,W,H,'#07080a63');if(d<4){
-    introText('一起，推开这扇门。',962,473,96,d/.6,L,'center');mid('加入引素',655,42,Y)
+    introText('加入引素',960,486,127,d/.85,L,'center');withA(s(.65,1.55,d),()=>mid('一起，推开这扇门。',672,44,Y))
    }else{mark(795,456,68,1);txt('引 素',905,452,113,L,'left',900);mid('github.com/enisisuko',646,34,L,500,MN);mid('从一个项目开始认识我们',730,28,G,500)}
    withA(s(8.2,8.96,d),()=>f(0,0,W,H,'#000000'));break}
  }
@@ -381,7 +381,7 @@ function render(t,e,extra){
  }
  if((t>19.46&&t<20)||(t>104.6&&t<105)||(t>157.52&&t<158)||(t>229.55&&t<230)||(t>410.32&&t<411))withA(s(len-.55,len,d),()=>f(0,0,W,H,'#060709'))
  const r=sub.find(z=>t>=z[0]&&t<z[1])
- if(r&&(k!=='voice'||t>=128.8)){
+ if(r&&k!=='voice'){
   let a=s(0,.18,t-r[0])*(1-s(r[1]-.24,r[1],t))
   withA(a,()=>{
    let y=986
