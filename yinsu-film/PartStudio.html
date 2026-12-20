@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<title>引素 / 孔位设计台</title>
+<style>
+:root{--ink:#15191a;--light:#62696a;--line:#cdd1cf;--red:#e94118;--alarm:#be2a09;--mint:#006851;--accent:#fc461b;--paper:#f9f9f6;--num:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}html{color:var(--ink);background:var(--paper);font:18px/1.4 Arial,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0}button,input{font:inherit;color:inherit;min-width:0}button{cursor:pointer;border:0;background:none;padding:0}button:hover:not(:disabled){color:var(--alarm);background:#ffe7dc}button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{cursor:not-allowed;opacity:.4}button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+::selection{color:white;background:#db3f13}
+.sheet{width:min(100%,1920px);margin:auto;padding:100px 4.2% 150px}
+header,header>div,.subhead,.viewheader,.stamp,.exports,.readout,.summary{display:flex;align-items:center;justify-content:space-between}
+header{height:78px;border-bottom:2px solid var(--ink)}
+header>div{gap:18px}
+.logo{width:43px;height:43px;flex-shrink:0}
+.name{font-size:33px;font-weight:800;letter-spacing:.08em}
+h1{font-size:28px;font-weight:500;line-height:1.1;padding-left:24px;border-left:1px solid var(--line);margin:0}
+.stamp{justify-content:flex-end;gap:15px;font-size:17px;color:var(--light)}
+.stamp:before{content:"";width:31px;height:13px;background:repeating-linear-gradient(118deg,transparent 0px 4px,var(--accent) 4px 7px)}
+.mono{font:500 17px var(--num);letter-spacing:.03em}.dim{color:var(--light)}
+main{display:grid;grid-template-columns:clamp(356px,24.9vw,480px) minmax(0,1fr);height:750px;border-bottom:2px solid var(--ink)}
+aside{border-right:1px solid var(--line);padding:0 clamp(17px,1.9vw,36px) 24px 0;display:flex;flex-direction:column}
+.subhead{height:68px;flex-shrink:0}.subhead b{font-size:22px;letter-spacing:.01em}.subhead span{font:15px var(--num);color:var(--light);letter-spacing:.05em}
+.subhead button{font-size:17px;text-decoration:underline;text-underline-offset:4px;color:var(--light)}
+.row{height:63px;display:grid;grid-template-columns:minmax(0,1fr) 44px 108px 44px 46px;align-items:center;border-top:1px solid var(--line)}
+.row label{font-size:20px;color:#323838;white-space:nowrap}.row input{width:100%;height:46px;background:none;font:600 26px var(--num);letter-spacing:-.03em;text-align:center;appearance:textfield;border:0;border-radius:0;padding:0 2px}
+.row input::-webkit-inner-spin-button,.row input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.row button{font-size:24px;width:44px;height:44px;color:#5d6667}.row .unit{font-size:17px;color:var(--light);text-align:right}
+.row:focus-within{background:#f0f0ed}.row input:focus{background:white;outline:2px solid var(--accent)}
+.row.bad{background:#ffe6db}.row.bad label,.row.bad input{color:var(--alarm)}
+.readout{flex:1;gap:15px;justify-content:flex-start;min-height:94px;border-top:1px solid var(--line)}
+.readout b{font-size:21px;display:block;color:var(--mint);margin-bottom:3px}.readout small{display:block;color:var(--light);font-size:16px}
+#mark{width:31px;height:31px;flex-shrink:0;border-radius:50%;background:var(--mint);display:grid;place-items:center;font:700 22px Arial;color:white}
+.failed .readout b{color:var(--alarm)}.failed #mark{background:var(--alarm)}
+.exports{gap:12px;height:62px;flex-shrink:0}.exports button{flex:1;height:100%;display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;font-weight:600;border:1.5px solid var(--ink)}
+.exports svg{width:22px;height:22px}
+.exports .primary{background:var(--ink);color:white}
+.exports button:hover:not(:disabled){background:#da350e;color:white;border-color:#da350e}
+article{display:grid;grid-template-rows:68px minmax(0,1fr) 98px;min-width:0;margin-left:clamp(15px,2vw,40px)}
+.viewheader h2{font-size:24px;letter-spacing:.02em;margin:0}
+.summary{gap:18px;color:var(--light);font-size:18px}.summary strong{font:600 23px var(--num);color:var(--ink)}.summary strong:first-child{color:var(--alarm)}
+.drawing{min-height:0;position:relative;background-image:radial-gradient(circle,#d1d5d2 1px,transparent 1.15px);background-size:25px 25px;background-position:50% 50%}
+#drawing{width:100%;height:100%;display:block}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;border-top:1px solid var(--line)}
+.metric{padding:0 8%;gap:12px;display:flex;align-items:baseline;justify-content:space-between;white-space:nowrap;line-height:1.2}
+.metric+.metric{border-left:1px solid var(--line)}.metric:first-child{padding-left:0}.metric:last-child{padding-right:0}
+.metric>span{font-size:18px;color:var(--light)}
+.metric strong{font:600 31px var(--num)}.metric small{font-size:16px;font-weight:400;letter-spacing:0;color:var(--light)}
+.metric.error strong,.metric.error>span,.metric.error small{color:var(--alarm)}
+@media (max-width:1599px){.sheet{padding:5vh 3%}.row{grid-template-columns:1fr 40px 88px 40px 35px}.row label{font-size:17px}.row input{font-size:22px}.row button{width:40px}aside{padding-right:20px}.metric{padding:0 7%;gap:5px;display:block}.metric>span{display:block;font-size:16px}.metric strong{font-size:26px}.summary{gap:10px}.summary strong{font-size:19px}.readout{gap:10px}.readout b{font-size:18px}.readout small{font-size:14px}.exports button{font-size:17px}.exports{height:55px}.row{height:56px}main{height:674px}.subhead{height:61px}}
+@media (max-width:1080px){.sheet{padding:1vh 4% 3vh}main{display:flex;flex-direction:column;height:auto}aside{order:2;border-right:0;padding:0 0 18px}article{margin:0;grid-template-rows:58px auto 78px;border-bottom:1px solid var(--ink)}.drawing{aspect-ratio:1230/590}.viewheader h2{font-size:20px}.row{grid-template-columns:1fr 44px min(110px,27%) 44px 36px}.row button{width:44px}.row label{font-size:18px}.stamp{font-size:15px}.readout b{font-size:19px}.readout small{font-size:16px}}
+@media (max-width:640px){header{height:auto;min-height:85px;flex-wrap:wrap;align-content:center;gap:7px}header>div{gap:12px}.logo{width:31px;height:31px}.name{font-size:24px}h1{font-size:20px;padding-left:16px}.stamp{font-size:13px;gap:8px;width:100%;justify-content:flex-start}.stamp:before{width:21px;height:10px}.viewheader h2{font-size:16px}.summary{gap:7px;font-size:14px}.summary strong{font-size:14px}.summary .unitTitle{display:none}.drawing{background-size:12px 12px}.metric strong{font-size:21px}.metric small,.metric>span{font-size:13px}.metric{white-space:normal;padding:0 5%}.metric strong small{display:none}.subhead{height:46px}.subhead b{font-size:18px}.row label{font-size:16px}.row .unit{font-size:15px}.readout small{font-size:14px}.exports{gap:6px}.exports button{gap:6px;font-size:16px}.exports svg{width:19px}.row{height:52px}}
+</style></head>
+<body><div class="sheet">
+<header><div><svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" stroke="#141919" stroke-width="11" fill="none"/><path d="M22 0H44V22H22Z" fill="#f9f9f6"/><path d="M22 6A16 16 0 0 1 38 22" stroke="#fa4212" stroke-width="11" fill="none"/></svg><span class="name">引素</span><h1>孔位设计台</h1></div><div class="stamp">概念样机 · 仅供演示，不可直接投产</div></header>
+<main>
+<aside>
+<div class="subhead"><b>盖板尺寸</b><button id="reset" type="button">恢复默认</button></div>
+<div id="base"></div>
+<div class="subhead"><b>均布通孔</b><span>+X / 0°　逆时针</span></div>
+<div id="drill"></div>
+<div class="readout" role="status" aria-live="polite"><span id="mark" aria-hidden="true">✓</span><div><b id="state"></b><small id="note"></small></div></div>
+<div class="exports">
+<button class="primary" id="dxf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2V15M6 9L12 15L18 9M3 16V21H21V16"/></svg>导出 DXF</button>
+<button id="csv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3H21V21H3ZM3 9H21M3 15H21M9 3V21"/></svg>孔位 CSV</button>
+</div>
+</aside>
+<article>
+<div class="viewheader"><h2>环形法兰盖板</h2><div class="summary"><strong id="spec"></strong><strong id="step"></strong><span class="unitTitle">单位　mm</span></div></div>
+<div class="drawing"><svg id="drawing" viewBox="0 0 1230 590" role="img" aria-label="盖板正视图与轴向剖面图"></svg></div>
+<div class="metrics" aria-label="边距和净距，单位毫米">
+<div class="metric"><span>外缘净距</span><strong><span id="outer"></span><small> mm</small></strong></div>
+<div class="metric"><span>内缘净距</span><strong><span id="inner"></span><small> mm</small></strong></div>
+<div class="metric"><span>相邻孔净距</span><strong><span id="gap"></span><small> mm</small></strong></div>
+</div>
+</article>
+</main></div>
+<script>
+'use strict';
+const $ = id=>document.getElementById(id);
+const fields=[['D','外径',120],['I','内径',50],['T','厚度',14],['N','孔数',6],['P','分度圆直径',90],['H','孔径',8]];
+const ids=fields.map(f=>f[0]);
+for(const [i,[id,label,init]] of fields.entries()){
+  const count=id==='N';
+  const row=document.createElement('div');
+  row.className='row';
+  row.innerHTML='<label for="'+id+'">'+label+'</label><button type="button" aria-label="减小'+label+'">−</button><input type="number" min="'+(count?2:.01)+'" max="'+(count?120:9999)+'" step="'+(count?1:.01)+'" value="'+init+'" id="'+id+'" inputmode="'+(count?'numeric':'decimal')+'" autocomplete="off"><button type="button" aria-label="增大'+label+'">+</button><span class="unit">'+(count?'个':'mm')+'</span>';
+  $(i<3?'base':'drill').appendChild(row);
+  row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{
+    const delta=(j?1:-1), a=$(id);
+    a.value=+Math.min(count?120:9999,Math.max(count?2:.01,(a.valueAsNumber||init)+delta)).toFixed(2);
+    update();
+  });
+  $(id).addEventListener('input',update);
+}
+
+const TAU=Math.PI*2;
+function val(n,d=6){return Number(n.toFixed(d)).toString()}
+function geometry(data){
+  const {D,I,T,N,P,H}=data;
+  for(const [id,label] of fields){
+    const v=data[id],n=id==='N';
+    if(!Number.isFinite(v)||v<(n?2:.01)||v>(n?120:9999)||Math.abs(v*(n?1:100)-Math.round(v*(n?1:100)))>1e-7){
+      return {bad:[id],issue:label+'超出范围',tip:n?'请输入 2 至 120 的整数。':'有效范围 0.01 至 9999 mm，最多两位小数。'};
+    }
+  }
+  if(I>=D)return {bad:['I','D'],issue:'内径须小于外径',tip:'请调整盖板尺寸后再导出。'};
+  const pc=P/2,r=H/2;
+  const points=Array.from({length:N},(_,i)=>({a:i*360/N,x:pc*Math.cos(TAU*i/N),y:pc*Math.sin(TAU*i/N)}));
+  const outer=(D-P-H)/2,inner=(P-I-H)/2,gap=P*Math.sin(Math.PI/N)-H;
+  const result={...data,points,pc,r,outer,inner,gap,bad:[]};
+  if(outer<=1e-8) Object.assign(result,{bad:['P','H'],issue:outer<-1e-8?'孔位超出外缘 '+val(-outer,3)+' mm':'通孔与外缘相切',tip:'请缩小分度圆或孔径，已暂停导出。'});
+  else if(inner<=1e-8)Object.assign(result,{bad:['P','H'],issue:inner<-1e-8?'孔位侵入内圈 '+val(-inner,3)+' mm':'通孔与内缘相切',tip:'请增大分度圆或减小孔径，已暂停导出。'});
+  else if(gap<=1e-8)Object.assign(result,{bad:['N','H'],issue:gap<-1e-8?'相邻通孔发生重叠':'相邻通孔相切',tip:'请减少孔数或减小孔径，已暂停导出。'});
+  return result;
+}
+function draw(g){
+  const ink='#1a2022',gray='#546064',red=g.issue?'#c52a05':'#f04b1f',paper='#f9f9f6';
+  const defs='<defs><pattern id="hatch" width="10" height="10" patternTransform="rotate(40)" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#edf0ed"/><path d="M0 0V10" stroke="#737b7a" stroke-width="1.7"/></pattern><marker id="arrow" markerWidth="13" markerHeight="8" refX="11" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L12 4L0 8Z" fill="'+ink+'"/></marker></defs>';
+  let svg=defs;
+  const path=(d,color=ink,w=1.8,more='')=>svg+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" '+more+'/>';
+  const line=(x1,y1,x2,y2,color=ink,w=1.8,more='')=>path('M'+x1+' '+y1+'L'+x2+' '+y2,color,w,more);
+  const circ=(x,y,r,stroke,fill='none',w=2,more='')=>svg+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" '+more+'/>';
+  const txt=(x,y,t,size=21,c=ink,anchor='middle',angle=0)=>svg+='<text font-weight="500" font-family="Arial, Noto Sans CJK SC, Microsoft YaHei, sans-serif" stroke="'+paper+'" paint-order="stroke" stroke-width="8" stroke-linejoin="round" font-size="'+size+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'" transform="rotate('+angle+' '+x+' '+y+')">'+t+'</text>';
+  const dim=(a,b,c,d)=>line(a,b,c,d,ink,1.5,'marker-start="url(#arrow)" marker-end="url(#arrow)"');
+  const axis='stroke-dasharray="22 5 3 5"';
+  if(!g.points){txt(615,295,g.issue,34,red);return svg}
+  const {D,I,T,N,P,H,points,outer,inner,gap}=g;
+  const x=452,y=289,s=444/Math.max(D,P+H),R=D*s/2,ri=I*s/2,r=H*s/2,p=P*s/2;
+  const qt=360/N,ok=!g.issue;
+  const cuts=[[-ri,ri]],cx=1048,sw=Math.min(140,T*s),left=cx-sw/2,right=cx+sw/2;
+  for(const h of points){
+    const z=h.y*s;
+    if(Math.abs(z)<r){
+      const dy=Math.sqrt(Math.max(0,r*r-z*z)),q=h.x*s;
+      cuts.push([q-dy,q+dy]);
+    }
+  }
+  cuts.sort((a,b)=>a[0]-b[0]);
+  let at=-R;
+  for(let [a,b] of [...cuts,[R,R]]){
+    a=Math.min(R,Math.max(-R,a));b=Math.min(R,Math.max(-R,b));
+    if(a>at+.001)svg+='<rect x="'+left+'" y="'+(y+at)+'" width="'+sw+'" height="'+(a-at)+'" fill="url(#hatch)" stroke="'+ink+'" stroke-width="2.3"/>';
+    at=Math.max(at,b);
+  }
+  for(let [a,b] of cuts){
+    for(let edge of [left,right])line(edge,y+Math.max(-R,a),edge,y+Math.min(R,b),gray,1.2,'stroke-dasharray="5 5"');
+  }
+  line(left-50,y,right+50,y,gray,1.3,axis);
+  line(left,y-R-7,left,20,gray,1.3);line(right,y-R-7,right,20,gray,1.3);
+  if(sw>=32)dim(left,36,right,36);
+  else{line(left-35,36,left,36,ink,1.5,'marker-end="url(#arrow)"');line(right+35,36,right,36,ink,1.5,'marker-end="url(#arrow)"')}
+  txt(right+24+(sw<32?25:0),43,val(T),22,ink,'start');
+  for(let q of [-1,1])if(q===-1||N%2===0)line(left-22,y+q*p,right+22,y+q*p,red,1.5,axis);
+  txt(cx,562,'轴向剖面'+(T*s>140?' · 厚度示意':''),19,gray);
+  line(920,34,920,544,'#c0c6c4',1,'stroke-dasharray="4 6"');
+  circ(x,y,R,ink,'#e9ece9',3);
+  circ(x,y,ri,ink,paper,2.5);
+  line(x-R-39,y,x+R+37,y,gray,1.4,axis);line(x,y-R-34,x,y+R+30,gray,1.4,axis);
+  circ(x,y,p,red,'none',1.6,'stroke-dasharray="16 4 4 4"');
+  for(let [i,h] of points.entries()){
+    const px=x+s*h.x,py=y-s*h.y;
+    if(!ok)circ(px,py,r+8,'none','#ff926780',0);
+    circ(px,py,r,i===0||!ok?red:ink,ok?paper:'#ffd6c7',i===0||!ok?3:2.5);
+    if(N<=32){
+      const d=r+5;
+      line(px-d,py,px+d,py,red,1.2);
+      line(px,py-d,px,py+d,red,1.2);
+    }
+  }
+  if(!ok){
+    if(outer<=1e-8)circ(x,y,R,red,'none',3,'stroke-dasharray="4 4"');
+    if(inner<=1e-8)circ(x,y,ri,red,'none',3,'stroke-dasharray="4 4"');
+  }
+  line(112,y-R,x-8,y-R,gray,1.3);line(112,y+R,x-8,y+R,gray,1.3);
+  dim(132,y-R,132,y+R);txt(117,y,'Ø'+val(D),25,ink,'middle',-90);
+  if(ri>25)dim(x-ri,y,x+ri,y);
+  txt(x,y+8,'Ø'+val(I),24);
+  const a=Math.PI*0.31,px=x+p*Math.cos(a),py=y-p*Math.sin(a);
+  path('M'+px+' '+py+'L701 100H878',red,1.9);
+  circ(px,py,3.7,red,red);txt(789,86,'PCD '+val(P),24,red);
+  path('M'+(x+p+r*.7)+' '+(y-r*.7)+'L744 226H878',ink,1.7);
+  txt(798,212,N+' × Ø'+val(H),23,ink);
+  const rad=R+34;
+  if(qt>=11&&R>100){
+    const end=TAU/N;
+    path('M'+(x+rad)+' '+y+'A'+rad+' '+rad+' 0 0 1 '+(x+rad*Math.cos(end))+' '+(y+rad*Math.sin(end)),red,1.7);
+    line(x+p*Math.cos(end),y+p*Math.sin(end),x+(rad+12)*Math.cos(end),y+(rad+12)*Math.sin(end),red,1.1,'stroke-dasharray="6 5"');
+    txt(x+(rad+42)*Math.cos(end/2),y+(rad+42)*Math.sin(end/2)+6,val(qt,2)+'°',23,red);
+  }
+  txt(x,562,'正视图',19,gray);
+  return svg;
+}
+function csv(g){
+  return '\ufeff'+'hole,angle_deg,x_mm,y_mm,diameter_mm,thickness_mm\r\n'+g.points.map((p,i)=>[i+1,val(p.a),val(p.x),val(p.y),val(g.H),val(g.T)].join(',')).join('\r\n')+'\r\n';
+}
+function dxf(g){
+  const a=[],put=(...entries)=>a.push(...entries);
+  put(999,'YINSU | CONCEPT ONLY | DIMENSIONS IN MM | THICKNESS '+val(g.T),0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$EXTMIN',10,-g.D/2,20,-g.D/2,30,0,9,'$EXTMAX',10,g.D/2,20,g.D/2,30,0,0,'ENDSEC');
+  put(0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,1,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,0,0,'ENDTAB',0,'TABLE',2,'LAYER',70,3);
+  for(const [k,col] of [['0',7],['PROFILE',7],['HOLES',1]])put(0,'LAYER',2,k,70,0,62,col,6,'CONTINUOUS');
+  put(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'BLOCKS',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+  const circle=(k,x,y,r)=>put(0,'CIRCLE',8,k,10,val(x,9),20,val(y,9),30,0,40,val(r,9));
+  circle('PROFILE',0,0,g.D/2);circle('PROFILE',0,0,g.I/2);
+  for(const p of g.points)circle('HOLES',p.x,p.y,g.H/2);
+  put(0,'ENDSEC',0,'EOF');
+  return a.join('\r\n')+'\r\n';
+}
+
+function update(){
+  const data=Object.fromEntries(ids.map(id=>[id,$(id).valueAsNumber]));
+  const g=geometry(data);
+  document.body.classList.toggle('failed',Boolean(g.issue));
+  for(const id of ids){
+    const bad=g.bad.includes(id);
+    $(id).setAttribute('aria-invalid',String(bad));
+    $(id).parentNode.classList.toggle('bad',bad);
+  }
+  $('state').textContent=g.issue||'孔位几何检查通过';
+  $('note').textContent=g.tip||'已校验内外缘和相邻孔净距。';
+  $('mark').textContent=g.issue?'!':'✓';
+  $('drawing').innerHTML=draw(g);
+  $('spec').textContent=g.points?g.N+' × Ø'+val(g.H):'';
+  $('step').textContent=g.points?val(360/g.N,2)+'°':'';
+  for(const id of ['outer','inner','gap']){
+    const value=g[id],el=$(id);
+    el.textContent=!g.points?'—':Math.abs(value)<.005&&Math.abs(value)>1e-8?val(value,6):val(value,2);
+    el.closest('.metric').classList.toggle('error',value<=1e-8);
+  }
+  $('dxf').disabled=$('csv').disabled=Boolean(g.issue);
+  return g;
+}
+$('reset').onclick=()=>{for(const [id,,init] of fields)$(id).value=init;update()};
+function save(kind){
+  const g=update();if(g.issue)return;
+  const isDXF=kind==='dxf',filename=isDXF?'flange.dxf':'centers.csv';
+  const url=URL.createObjectURL(new Blob([isDXF?dxf(g):csv(g)],{type:isDXF?'application/dxf':'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  $('state').textContent='已生成 '+(isDXF?'DXF 轮廓图':'CSV 孔位表');
+  $('note').textContent=filename+'　·　'+(isDXF?'R12 / mm':g.N+' 组坐标 / mm');
+}
+$('dxf').onclick=()=>save('dxf');
+$('csv').onclick=()=>save('csv');
+update();
+</script></body></html>
