@@ -1,0 +1,42 @@
+name: Yinsu film
+on:
+  push:
+    branches: [film/yinsu-20261220]
+    paths:
+      - .github/workflows/yinsu-film.yml
+      - yinsu-film/render.mjs
+      - yinsu-film/cut.txt
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 145
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the rendering environment
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+          node --version
+          ffmpeg -version | head -n 1
+          fc-match "Noto Sans CJK SC"
+      - name: Render and check the film
+        if: hashFiles('yinsu-film/render.mjs') != ''
+        working-directory: yinsu-film
+        run: |
+          npm install --prefix . --no-save --ignore-scripts @napi-rs/canvas@0.1.80
+          node render.mjs
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames -of json output/Yinsu.mp4
+          ffmpeg -v error -i output/Yinsu.mp4 -f null -
+      - name: Save the film
+        if: hashFiles('yinsu-film/output/Yinsu.mp4') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yinsu-film
+          path: yinsu-film/output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
