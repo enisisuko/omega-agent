@@ -27,3 +27,8 @@
 ## 重建
 
 完整包解压后，进入 source/yinsu-film。需要 Ubuntu、Node 22、FFmpeg、g++、Noto Sans CJK 及 Playwright Chromium。运行 bash rebuild.sh。脚本从成片读取混音。如需重新设计音效，可在 mix/score.flac 放入 420 秒的音乐轨再运行，fx.mjs 将加入音效。改稿编辑 cues.json，问答大字另见 timeline.mjs 的 quote 函数。镜头分界见 edits。重新编码的输出写入 source/yinsu-film/output。
+
+
+## 单独复核调度实验
+
+检出仓库的 film/yinsu-20261220 分支，在 yinsu-film 下运行 node omega-replay.mjs（Node 22.13 或更高版本）。这段脚本从上层仓库读取 GraphRuntime.ts，直接执行其中的类，使用内存记录替代数据库。它会对比影片数据 trace.json 中的两个完成状态、步骤继承标记、六次执行结果与事件顺序。此复核只需要 Node，无需模型或服务密钥。

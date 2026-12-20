@@ -1,0 +1,18 @@
+name: Yinsu verification
+on:
+  push:
+    branches: [film/yinsu-20261220]
+    paths: ['.github/workflows/yinsu-proof.yml','yinsu-film/omega-replay.mjs']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare the scheduler output to the film data
+        working-directory: yinsu-film
+        run: node omega-replay.mjs
